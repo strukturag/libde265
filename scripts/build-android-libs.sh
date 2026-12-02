@@ -59,8 +59,6 @@ function build {
 rm -rf build out
 
 
-## NEON code does not work for ARM64
-
 build armeabi-v7a ON
 build arm64-v8a ON
 build x86 OFF

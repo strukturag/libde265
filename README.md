@@ -8,8 +8,8 @@ libde265 is an open source implementation of the h.265 video codec.
 It is written from scratch and has a plain C API to enable
 a simple integration into other software.
 
-libde265 supports WPP and tile-based multithreading and includes SSE, AVX2 and AVX-512
-optimizations.
+libde265 supports WPP and tile-based multithreading and includes SSE, AVX2, AVX-512 and
+NEON optimizations.
 The decoder includes all features of the Main profile, and it supports Main 10 and the
 Range Extensions: bit depths from 8 to 16 bit (independently for luma and chroma), the
 4:2:0, 4:2:2, 4:4:4 and monochrome chroma formats, and the Range Extensions coding tools.
