@@ -114,7 +114,11 @@ if(HAVE_ARM32)
   add_subdirectory (arm32)
 endif()
 
-add_library(de265 ${libde265_sources} ${libde265_public_headers} ${ENCODER_OBJECTS} ${X86_OBJECTS} ${ARM32_OBJECTS})
+if(HAVE_ARM64)
+  add_subdirectory (arm64)
+endif()
+
+add_library(de265 ${libde265_sources} ${libde265_public_headers} ${ENCODER_OBJECTS} ${X86_OBJECTS} ${ARM32_OBJECTS} ${ARM64_OBJECTS})
 target_include_directories(de265 PRIVATE ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(de265 PRIVATE Threads::Threads)
 if(UNIX)

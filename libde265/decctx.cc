@@ -46,6 +46,10 @@
 #include "arm32/arm.h"
 #endif
 
+#ifdef HAVE_ARM64
+#include "arm64/arm64.h"
+#endif
+
 #define SAVE_INTERMEDIATE_IMAGES 0
 
 #if SAVE_INTERMEDIATE_IMAGES
@@ -278,6 +282,11 @@ void base_context::set_acceleration_functions(enum de265_acceleration l)
 #ifdef HAVE_ARM32
   if (l>=de265_acceleration_ARM) {
     init_acceleration_functions_arm(&acceleration);
+  }
+#endif
+#ifdef HAVE_ARM64
+  if (l>=de265_acceleration_NEON) {
+    init_acceleration_functions_arm64(&acceleration);
   }
 #endif
 }

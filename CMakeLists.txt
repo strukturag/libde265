@@ -132,6 +132,12 @@ if(ENABLE_SIMD)
     check_c_compiler_flag(-mfpu=neon HAVE_NEON)
   endif()
 else()
+  # Forget the results that an earlier configuration of this build directory
+  # with SIMD enabled left in the cache: they would still select the SIMD code.
+  unset(HAVE_X86 CACHE)
+  unset(HAVE_ARM32 CACHE)
+  unset(HAVE_ARM64 CACHE)
+  unset(HAVE_NEON CACHE)
   message(STATUS "SIMD acceleration disabled (ENABLE_SIMD=OFF) — using scalar fallback only")
 endif()
 
