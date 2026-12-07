@@ -412,8 +412,11 @@ void scale_coefficients_internal(thread_context* tctx,
   // can optimize away a lot of code for 8-bit pixels.
   const int bit_depth = ((sizeof(pixel_t)==1) ? 8 : sps.get_bit_depth(cIdx));
 
-  //assert(intra == (tctx->img->get_pred_mode(xT,yT)==MODE_INTRA));
-  int cuPredModeIntra = (tctx->img->get_pred_mode(xT,yT)==MODE_INTRA);
+  // Do not look the prediction mode up again with (xT,yT): for Cb/Cr those are chroma-plane
+  // coordinates but get_pred_mode() takes luma coordinates, so 4:2:0/4:2:2 chroma blocks read the
+  // cell at half their position, which can lie in another tile that is decoded concurrently.
+  // The caller already passes the mode of the CU.
+  int cuPredModeIntra = intra;
 
   bool rotateCoeffs = (sps.range_extension.transform_skip_rotation_enabled_flag &&
                        nT == 4 &&
