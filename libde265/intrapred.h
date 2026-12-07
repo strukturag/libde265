@@ -483,11 +483,19 @@ void intra_border_computer<pixel_t>::preproc()
   int xRightCtb = (xBLuma+nT*SubWidth) >> log2CtbSize;
   int yTopCtb   = (yBLuma-1) >> log2CtbSize;
 
+  uint32_t currCTBTileID = pps->scan->TileIdRS[xCurrCtb+yCurrCtb*picWidthInCtbs];
+  uint32_t leftCTBTileID = availableLeft ? pps->scan->TileIdRS[xLeftCtb+yCurrCtb*picWidthInCtbs] : UINT32_MAX;
+  uint32_t topCTBTileID  = availableTop ? pps->scan->TileIdRS[xCurrCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
+  uint32_t topleftCTBTileID = availableTopLeft ? pps->scan->TileIdRS[xLeftCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
+  uint32_t toprightCTBTileID= availableTopRight? pps->scan->TileIdRS[xRightCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
+
+  // A neighbour CTB in another tile is never available. Do not read its SliceAddrRS in that case:
+  // another thread may be decoding that tile right now and writes the entry when it starts the CTB.
   int currCTBSlice = img->get_SliceAddrRS(xCurrCtb,yCurrCtb);
-  int leftCTBSlice = availableLeft ? img->get_SliceAddrRS(xLeftCtb, yCurrCtb) : -1;
-  int topCTBSlice  = availableTop ? img->get_SliceAddrRS(xCurrCtb, yTopCtb) : -1;
-  int toprightCTBSlice = availableTopRight ? img->get_SliceAddrRS(xRightCtb, yTopCtb) : -1;
-  int topleftCTBSlice  = availableTopLeft  ? img->get_SliceAddrRS(xLeftCtb, yTopCtb) : -1;
+  int leftCTBSlice = (availableLeft && leftCTBTileID==currCTBTileID) ? img->get_SliceAddrRS(xLeftCtb, yCurrCtb) : -1;
+  int topCTBSlice  = (availableTop && topCTBTileID==currCTBTileID) ? img->get_SliceAddrRS(xCurrCtb, yTopCtb) : -1;
+  int toprightCTBSlice = (availableTopRight && toprightCTBTileID==currCTBTileID) ? img->get_SliceAddrRS(xRightCtb, yTopCtb) : -1;
+  int topleftCTBSlice  = (availableTopLeft && topleftCTBTileID==currCTBTileID) ? img->get_SliceAddrRS(xLeftCtb, yTopCtb) : -1;
 
   /*
   printf("size: %d\n",pps->scan->TileIdRS.size());
@@ -496,11 +504,6 @@ void intra_border_computer<pixel_t>::preproc()
          availableLeft ? xLeftCtb+yCurrCtb*picWidthInCtbs : 9999,
          availableTop  ? xCurrCtb+yTopCtb*picWidthInCtbs  : 9999);
   */
-  uint32_t currCTBTileID = pps->scan->TileIdRS[xCurrCtb+yCurrCtb*picWidthInCtbs];
-  uint32_t leftCTBTileID = availableLeft ? pps->scan->TileIdRS[xLeftCtb+yCurrCtb*picWidthInCtbs] : UINT32_MAX;
-  uint32_t topCTBTileID  = availableTop ? pps->scan->TileIdRS[xCurrCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
-  uint32_t topleftCTBTileID = availableTopLeft ? pps->scan->TileIdRS[xLeftCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
-  uint32_t toprightCTBTileID= availableTopRight? pps->scan->TileIdRS[xRightCtb+yTopCtb*picWidthInCtbs] : UINT32_MAX;
 
   if (leftCTBSlice != currCTBSlice  || leftCTBTileID != currCTBTileID ) availableLeft    = false;
   if (topCTBSlice  != currCTBSlice  || topCTBTileID  != currCTBTileID ) availableTop     = false;
