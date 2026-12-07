@@ -800,13 +800,15 @@ bool de265_image::available_zscan(int xCurr,int yCurr, int xN,int yN) const
   int xNCtb = xN >> sps->Log2CtbSizeY;
   int yNCtb = yN >> sps->Log2CtbSizeY;
 
-  if (get_SliceAddrRS(xCurrCtb,yCurrCtb) !=
-      get_SliceAddrRS(xNCtb,   yNCtb)) {
+  // Test the tile first: a neighbour in another tile may be decoded by another thread at the
+  // same time, and that thread writes the SliceAddrRS entry of its CTB.
+  if (pps->scan->TileIdRS[xCurrCtb + yCurrCtb*sps->PicWidthInCtbsY] !=
+      pps->scan->TileIdRS[xNCtb    + yNCtb   *sps->PicWidthInCtbsY]) {
     return false;
   }
 
-  if (pps->scan->TileIdRS[xCurrCtb + yCurrCtb*sps->PicWidthInCtbsY] !=
-      pps->scan->TileIdRS[xNCtb    + yNCtb   *sps->PicWidthInCtbsY]) {
+  if (get_SliceAddrRS(xCurrCtb,yCurrCtb) !=
+      get_SliceAddrRS(xNCtb,   yNCtb)) {
     return false;
   }
 

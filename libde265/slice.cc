@@ -2924,15 +2924,17 @@ int check_CTB_available(const de265_image* img,
 
   // TODO: check if this is correct (6.4.1)
 
-  if (img->get_SliceAddrRS_atCtbRS(current_ctbAddrRS) !=
-      img->get_SliceAddrRS_atCtbRS(neighbor_ctbAddrRS)) {
-    return 0;
-  }
-
   // check if both CTBs are in the same tile.
+  // This must come first: another tile may be decoded by another thread at the same time,
+  // and its SliceAddrRS entry is written by that thread when it starts the CTB.
 
   if (img->get_pps().scan->TileIdRS[current_ctbAddrRS] !=
       img->get_pps().scan->TileIdRS[neighbor_ctbAddrRS]) {
+    return 0;
+  }
+
+  if (img->get_SliceAddrRS_atCtbRS(current_ctbAddrRS) !=
+      img->get_SliceAddrRS_atCtbRS(neighbor_ctbAddrRS)) {
     return 0;
   }
 
