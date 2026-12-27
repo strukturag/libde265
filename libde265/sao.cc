@@ -53,7 +53,7 @@ void apply_sao_internal(de265_image* img, int xCtb,int yCtb,
   const int width  = img->get_width(cIdx);
   const int height = img->get_height(cIdx);
 
-  const int ctbSliceAddrRS = img->get_SliceHeader(xC,yC)->SliceAddrRS;
+  const int ctbSliceAddrRS = shdr->SliceAddrRS;
 
   const int picWidthInCtbs = sps->PicWidthInCtbsY;
   const int chromashiftW = sps->get_chroma_shift_W(cIdx);
