@@ -168,11 +168,9 @@ void decoder_context::set_image_allocation_functions(de265_image_allocation* all
 
 de265_error decoder_context::start_thread_pool(int nThreads)
 {
-  thread_pool_.start(nThreads);
-
-  num_worker_threads = nThreads;
-
-  return DE265_OK;
+  de265_error err = thread_pool_.start(nThreads);
+  num_worker_threads = de265_isOK(err) ? nThreads : 0;
+  return err;
 }
 
 
@@ -244,8 +242,10 @@ void decoder_context::reset()
   // --- start threads again ---
 
   if (num_worker_threads>0) {
-    // TODO: need error checking
-    start_thread_pool(num_worker_threads);
+    de265_error err = start_thread_pool(num_worker_threads);
+    if (!de265_isOK(err)) {
+      add_warning(err, false);
+    }
   }
 }
 

@@ -223,8 +223,9 @@ typedef void de265_decoder_context; // private structure
 /* Get a new decoder context. Must be freed with de265_free_decoder(). */
 LIBDE265_API de265_decoder_context* de265_new_decoder(void);
 
-/* Initialize background decoding threads. If this function is not called,
-   all decoding is done in the main thread (no multi-threading). */
+/* Initialize background decoding threads. If worker creation fails, returns
+   DE265_ERROR_CANNOT_START_THREADPOOL after joining any workers already started.
+   Decoding runs on the calling thread if initialization fails or is skipped. */
 LIBDE265_API de265_error de265_start_worker_threads(de265_decoder_context*, int number_of_threads);
 
 /* Free decoder context. May only be called once on a context. */
@@ -306,6 +307,8 @@ LIBDE265_API int de265_get_number_of_NAL_units_pending(de265_decoder_context*);
 LIBDE265_API de265_error de265_decode(de265_decoder_context*, int* more);
 
 /* Clear decoder state. Call this when skipping in the stream.
+   If restarting the workers fails, decoding continues on the calling thread
+   and de265_get_warning() reports DE265_ERROR_CANNOT_START_THREADPOOL.
  */
 LIBDE265_API void de265_reset(de265_decoder_context*);
 
