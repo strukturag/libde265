@@ -20,6 +20,7 @@
 
 #include "threads.h"
 #include <assert.h>
+#include <exception>
 #include <string.h>
 
 #if defined(_MSC_VER) || defined(__MINGW32__)
@@ -199,9 +200,16 @@ de265_error thread_pool::start(int num_threads_to_start)
 
   // start worker threads
 
-  for (int i=0; i<num_threads_to_start; i++) {
-    thread[i] = std::thread(worker_thread, this);
-    num_threads++;
+  try {
+    for (int i=0; i<num_threads_to_start; i++) {
+      thread[i] = std::thread(worker_thread, this);
+      num_threads++;
+    }
+  }
+  catch (const std::exception&) {
+    // Join any workers already started before reporting failure to the caller.
+    stop();
+    return DE265_ERROR_CANNOT_START_THREADPOOL;
   }
 
   return err;
@@ -220,6 +228,7 @@ void thread_pool::stop()
   for (int i=0;i<num_threads;i++) {
     thread[i].join();
   }
+  num_threads = 0;
 }
 
 
